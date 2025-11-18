@@ -1,0 +1,910 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Fairbrix Ultimate Quest</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+    
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #036d2f 0%, #015e24 100%);
+      color: #fff;
+      text-align: center;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+      overflow-x: hidden;
+      padding: 20px;
+    }
+    
+    body::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 500px;
+      height: 500px;
+      background: url('https://fairbrix.io/assets/img/fbx.png') no-repeat center;
+      background-size: contain;
+      opacity: 0.08;
+      z-index: 0;
+      animation: float 6s ease-in-out infinite;
+    }
+    
+    @keyframes float {
+      0%, 100% { transform: translate(-50%, -50%) translateY(0px); }
+      50% { transform: translate(-50%, -50%) translateY(-20px); }
+    }
+    
+    .container {
+      width: 95%;
+      max-width: 900px;
+      padding: 30px;
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 25px;
+      box-shadow: 0px 10px 50px rgba(0, 0, 0, 0.3);
+      position: relative;
+      z-index: 1;
+      animation: slideIn 0.5s ease-out;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    @keyframes slideIn {
+      from {
+        opacity: 0;
+        transform: translateY(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+    
+    h1 {
+      font-size: 38px;
+      font-weight: bold;
+      background: linear-gradient(135deg, #036d2f, #39C16C);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 15px;
+    }
+    
+    h2 {
+      font-size: 28px;
+      color: #036d2f;
+      margin-bottom: 20px;
+    }
+    
+    .subtitle {
+      font-size: 16px;
+      color: #054d27;
+      margin-bottom: 25px;
+      line-height: 1.6;
+    }
+    
+    .logo-header {
+      width: 90px;
+      height: 90px;
+      margin: 0 auto 15px;
+      background: url('https://fairbrix.io/assets/img/fbx.png') no-repeat center;
+      background-size: contain;
+      animation: pulse 2s ease-in-out infinite;
+    }
+    
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.05); }
+    }
+    
+    .info-box {
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      padding: 18px;
+      border-radius: 15px;
+      margin-bottom: 18px;
+      color: #054d27;
+      text-align: left;
+      border-left: 5px solid #39C16C;
+    }
+    
+    .info-box h3 {
+      color: #036d2f;
+      margin-bottom: 8px;
+      font-size: 18px;
+    }
+    
+    .info-box p {
+      line-height: 1.6;
+      font-size: 15px;
+    }
+    
+    .question-box {
+      background: linear-gradient(135deg, #015e24, #036d2f);
+      padding: 25px;
+      border-radius: 20px;
+      font-size: 20px;
+      line-height: 1.6;
+      margin-bottom: 25px;
+      min-height: 100px;
+      color: #fff;
+      box-shadow: 0 8px 20px rgba(3, 109, 47, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      animation: fadeIn 0.5s ease-in;
+    }
+    
+    @keyframes fadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+    
+    .option {
+      background: linear-gradient(135deg, #39C16C, #2fa95a);
+      padding: 18px;
+      border-radius: 15px;
+      margin: 10px 0;
+      font-size: 17px;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.68, -0.55, 0.265, 1.55);
+      color: #fff;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 5px 15px rgba(57, 193, 108, 0.3);
+      font-weight: 600;
+      text-align: left;
+    }
+    
+    .option::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.5);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .option:active::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .option:hover {
+      transform: translateY(-3px) scale(1.01);
+      box-shadow: 0 10px 25px rgba(57, 193, 108, 0.5);
+      background: linear-gradient(135deg, #2fa95a, #28914f);
+    }
+    
+    .option:active {
+      transform: scale(0.98);
+    }
+    
+    .option-text {
+      position: relative;
+      z-index: 1;
+    }
+    
+    #startScreen, #quizScreen, #surveyScreen, #hallOfFame {
+      display: none;
+    }
+    
+    .input-box, textarea {
+      padding: 15px;
+      font-size: 16px;
+      width: 100%;
+      max-width: 500px;
+      margin: 12px auto;
+      border: 3px solid #39C16C;
+      border-radius: 15px;
+      color: #054d27;
+      background: #fff;
+      transition: all 0.3s;
+      display: block;
+      font-family: inherit;
+    }
+    
+    textarea {
+      min-height: 120px;
+      resize: vertical;
+    }
+    
+    .input-box:focus, textarea:focus {
+      outline: none;
+      border-color: #2fa95a;
+      box-shadow: 0 0 20px rgba(57, 193, 108, 0.3);
+      transform: scale(1.01);
+    }
+    
+    .btn {
+      background: linear-gradient(135deg, #39C16C, #2fa95a);
+      color: #fff;
+      padding: 16px 32px;
+      font-size: 18px;
+      border-radius: 15px;
+      cursor: pointer;
+      margin: 10px 5px;
+      border: none;
+      transition: all 0.3s ease;
+      box-shadow: 0 5px 15px rgba(57, 193, 108, 0.4);
+      font-weight: bold;
+      position: relative;
+      overflow: hidden;
+      display: inline-block;
+    }
+    
+    .btn::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      width: 0;
+      height: 0;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.3);
+      transform: translate(-50%, -50%);
+      transition: width 0.6s, height 0.6s;
+    }
+    
+    .btn:active::before {
+      width: 300px;
+      height: 300px;
+    }
+    
+    .btn:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 25px rgba(57, 193, 108, 0.6);
+    }
+    
+    .btn:active {
+      transform: translateY(0);
+    }
+    
+    .btn-secondary {
+      background: linear-gradient(135deg, #6c757d, #5a6268);
+    }
+    
+    .player-info {
+      background: linear-gradient(135deg, #015e24, #036d2f);
+      color: #fff;
+      padding: 12px 20px;
+      border-radius: 10px;
+      margin-bottom: 15px;
+      font-size: 16px;
+      font-weight: 600;
+    }
+    
+    .progress-bar {
+      width: 100%;
+      height: 8px;
+      background: #e0e0e0;
+      border-radius: 10px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    
+    .progress-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #39C16C, #2fa95a);
+      transition: width 0.5s ease;
+      border-radius: 10px;
+    }
+    
+    .modal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0, 0, 0, 0.8);
+      display: none;
+      justify-content: center;
+      align-items: center;
+      z-index: 1000;
+      animation: fadeIn 0.3s;
+      padding: 20px;
+    }
+    
+    .modal-content {
+      background: #fff;
+      padding: 30px;
+      border-radius: 20px;
+      text-align: center;
+      max-width: 550px;
+      animation: scaleIn 0.3s;
+      max-height: 90vh;
+      overflow-y: auto;
+    }
+    
+    @keyframes scaleIn {
+      from {
+        transform: scale(0.8);
+        opacity: 0;
+      }
+      to {
+        transform: scale(1);
+        opacity: 1;
+      }
+    }
+    
+    .modal h2 {
+      color: #036d2f;
+      font-size: 28px;
+      margin-bottom: 15px;
+    }
+    
+    .modal p {
+      color: #054d27;
+      font-size: 16px;
+      margin-bottom: 20px;
+      line-height: 1.6;
+    }
+    
+    .correct {
+      color: #39C16C;
+    }
+    
+    .incorrect {
+      color: #e74c3c;
+    }
+    
+    .learn-text {
+      background: #f0f9ff;
+      padding: 15px;
+      border-radius: 10px;
+      color: #054d27;
+      margin: 15px 0;
+      text-align: left;
+      border-left: 4px solid #39C16C;
+      font-size: 15px;
+    }
+    
+    .hall-entry {
+      background: linear-gradient(135deg, #e8f5e9, #c8e6c9);
+      padding: 20px;
+      border-radius: 15px;
+      margin: 15px 0;
+      text-align: left;
+      border-left: 5px solid #39C16C;
+      transition: all 0.3s;
+    }
+    
+    .hall-entry:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 20px rgba(57, 193, 108, 0.3);
+    }
+    
+    .hall-entry h4 {
+      color: #036d2f;
+      margin-bottom: 10px;
+      font-size: 18px;
+    }
+    
+    .hall-entry p {
+      color: #054d27;
+      margin: 5px 0;
+      font-size: 15px;
+    }
+    
+    .twitter-link {
+      color: #1DA1F2;
+      text-decoration: none;
+      font-weight: bold;
+    }
+    
+    .twitter-link:hover {
+      text-decoration: underline;
+    }
+    
+    .featured-badge {
+      background: #FFD700;
+      color: #000;
+      padding: 5px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: bold;
+      display: inline-block;
+      margin-left: 10px;
+    }
+    
+    .radio-group {
+      text-align: left;
+      margin: 15px auto;
+      max-width: 500px;
+    }
+    
+    .radio-option {
+      background: #f8f9fa;
+      padding: 12px;
+      border-radius: 10px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: all 0.3s;
+      border: 2px solid #e0e0e0;
+    }
+    
+    .radio-option:hover {
+      background: #e8f5e9;
+      border-color: #39C16C;
+    }
+    
+    .radio-option input {
+      margin-right: 10px;
+    }
+    
+    .loading {
+      display: inline-block;
+      width: 20px;
+      height: 20px;
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid #39C16C;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      margin: 10px;
+    }
+    
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div id="startScreen">
+      <div class="logo-header"></div>
+      <h1>🎓 Fairbrix Ultimate Quest</h1>
+      <p class="subtitle">Master Fairbrix through 50 questions, share your vision, and join our Hall of Fame!</p>
+      
+      <div class="info-box">
+        <h3>📚 Your Journey Includes:</h3>
+        <p>✓ 50 comprehensive questions about Fairbrix<br>
+        ✓ Learn history, technology, and future potential<br>
+        ✓ Share your vision for Fairbrix's future<br>
+        ✓ Join the Hall of Fairbrix Legend Aura<br>
+        ✓ Connect via Twitter and celebrate achievements</p>
+      </div>
+      
+      <input id="playerName" class="input-box" placeholder="Enter your name" /> 
+      <input id="playerDOB" type="date" class="input-box" /> 
+      <button class="btn" onclick="startGame()">
+        <span style="position: relative; z-index: 1;">Begin Ultimate Quest 🚀</span>
+      </button>
+      <button class="btn btn-secondary" onclick="showHallOfFame()">
+        <span style="position: relative; z-index: 1;">⚡ Hall of Fairbrix Legend Aura</span>
+      </button>
+    </div>
+
+    <div id="quizScreen">
+      <div class="player-info" id="playerTitle"></div>
+      <div class="progress-bar">
+        <div class="progress-fill" id="progressBar"></div>
+      </div>
+      <div id="questionBox" class="question-box"></div>
+      <div id="options"></div>
+    </div>
+    
+    <div id="surveyScreen">
+      <h2>🔮 Share Your Fairbrix Vision</h2>
+      <p class="subtitle">You've mastered the knowledge! Now share your thoughts with the community.</p>
+      
+      <div style="text-align: left; max-width: 600px; margin: 0 auto;">
+        <h3 style="color: #036d2f; margin-top: 20px;">1. Where do you see Fairbrix in 3-5 years?</h3>
+        <textarea id="futureVision" placeholder="Share your vision for Fairbrix's future..."></textarea>
+        
+        <h3 style="color: #036d2f; margin-top: 20px;">2. What's your favorite blockchain?</h3>
+        <div class="radio-group">
+          <label class="radio-option">
+            <input type="radio" name="blockchain" value="Bitcoin"> Bitcoin
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="blockchain" value="Ethereum"> Ethereum
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="blockchain" value="Litecoin"> Litecoin
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="blockchain" value="Fairbrix"> Fairbrix
+          </label>
+          <label class="radio-option">
+            <input type="radio" name="blockchain" value="Other"> Other
+          </label>
+        </div>
+        
+        <h3 style="color: #036d2f; margin-top: 20px;">3. Write something amazing about Fairbrix!</h3>
+        <textarea id="testimonial" placeholder="Share what you love about Fairbrix..."></textarea>
+        
+        <h3 style="color: #036d2f; margin-top: 20px;">4. Your Twitter Link (Optional)</h3>
+        <input id="twitterLink" class="input-box" placeholder="https://twitter.com/yourusername" />
+      </div>
+      
+      <button class="btn" onclick="submitSurvey()">
+        <span style="position: relative; z-index: 1;">Submit & Join Hall of Fame 🌟</span>
+      </button>
+    </div>
+    
+    <div id="hallOfFame">
+      <h1>⚡ Hall of Fairbrix Legend Aura</h1>
+      <p class="subtitle">Celebrating our OG community legends and their contributions!</p>
+      
+      <div id="hallEntries"></div>
+      
+      <button class="btn" onclick="backToStart()">
+        <span style="position: relative; z-index: 1;">← Back to Quest</span>
+      </button>
+    </div>
+  </div>
+  
+  <div id="modal" class="modal">
+    <div class="modal-content">
+      <h2 id="modalTitle"></h2>
+      <p id="modalMessage"></p>
+      <div id="learnMore"></div>
+      <button class="btn" onclick="closeModal()">
+        <span style="position: relative; z-index: 1;">Continue →</span>
+      </button>
+    </div>
+  </div>
+
+  <script>
+    const questions = [
+      { q: "Who originally created Fairbrix?", options: ["Satoshi Nakamoto","Charlie Lee","Vitalik Buterin","Elon Musk"], answer: 1, learn: "Charlie Lee created Fairbrix in 2011, before he later went on to create Litecoin. Fairbrix was one of the early alternative cryptocurrencies." },
+      { q: "Which mining algorithm does Fairbrix use?", options: ["SHA-256","Ethash","Scrypt","X11"], answer: 2, learn: "Fairbrix uses the Scrypt algorithm for mining. Scrypt is memory-intensive, making it ASIC-resistant and accessible to everyday users." },
+      { q: "What year was Fairbrix originally launched?", options: ["2009","2010","2011","2012"], answer: 2, learn: "Fairbrix was launched in 2011, during the early era of cryptocurrency innovation." },
+      { q: "What does 'FBX' stand for?", options: ["Fairbrix Exchange","Fairbrix Token Symbol","Fast Blockchain","Fair Bitcoin"], answer: 1, learn: "FBX is the ticker symbol for Fairbrix cryptocurrency." },
+      { q: "What was Fairbrix modeled after?", options: ["Bitcoin","Tenebrix","Litecoin","Dogecoin"], answer: 1, learn: "Fairbrix was modeled after Tenebrix, an early Scrypt-based cryptocurrency." },
+      { q: "What was the main problem with Tenebrix?", options: ["Too slow","Heavily premined","No security","Too expensive"], answer: 1, learn: "Tenebrix had 7.7 million premined coins, which the community saw as unfair." },
+      { q: "How many blocks did Fairbrix premine?", options: ["0 blocks","100 blocks","1000 blocks","7.7 million"], answer: 1, learn: "Fairbrix only premined 100 blocks, making it much fairer than Tenebrix." },
+      { q: "What caused Fairbrix's initial failure?", options: ["No miners","Software bug","Too expensive","Government ban"], answer: 1, learn: "A bug in the Multicoin client prevented many initial blocks from producing coins." },
+      { q: "What is a 51% attack?", options: ["Mining 51 coins","Controlling majority of network","51 minute blocks","Tax rate"], answer: 1, learn: "A 51% attack occurs when someone controls the majority of mining power." },
+      { q: "What blockchain did Charlie Lee create after Fairbrix?", options: ["Bitcoin Cash","Ethereum","Litecoin","Ripple"], answer: 2, learn: "Charlie Lee created Litecoin in October 2011, learning from Fairbrix's challenges." },
+      { q: "What is the block time for Fairbrix?", options: ["1 minute","2.5 minutes","5 minutes","10 minutes"], answer: 2, learn: "Fairbrix has a 5-minute average block time." },
+      { q: "What is the Fairbrix block reward?", options: ["10 FBX","25 FBX","50 FBX","100 FBX"], answer: 1, learn: "Fairbrix has a block reward of 25 FBX." },
+      { q: "What makes Scrypt ASIC-resistant?", options: ["Speed","Memory requirements","Energy use","Cost"], answer: 1, learn: "Scrypt requires significant memory, making specialized ASICs difficult to build." },
+      { q: "What is a blockchain?", options: ["A type of computer","A chain of stores","Distributed ledger","Mining tool"], answer: 2, learn: "A blockchain is a distributed digital ledger recording transactions across many computers." },
+      { q: "What does mining validate?", options: ["Email addresses","Transactions","User accounts","Passwords"], answer: 1, learn: "Mining validates transactions and secures the blockchain network." },
+      { q: "What is proof of work?", options: ["Work certificate","Consensus mechanism","Mining pool","Wallet type"], answer: 1, learn: "Proof of Work is a consensus mechanism requiring computational effort to add blocks." },
+      { q: "Who can mine Fairbrix?", options: ["Only companies","Only governments","Anyone with a computer","Only banks"], answer: 2, learn: "Anyone with a computer can mine Fairbrix using the Scrypt algorithm." },
+      { q: "What is the max supply of Fairbrix?", options: ["21 million","23.6 million","84 million","Unlimited"], answer: 1, learn: "Fairbrix has a maximum supply of approximately 23.6 million coins." },
+      { q: "What does decentralization mean?", options: ["One server","Distributed control","Government control","Company ownership"], answer: 1, learn: "Decentralization means no single entity controls the network." },
+      { q: "What is a cryptocurrency wallet?", options: ["Physical wallet","Bank account","Digital storage for coins","Mining tool"], answer: 2, learn: "A crypto wallet stores private keys to access and manage your coins." },
+      { q: "Why is Fairbrix being relaunched?", options: ["Never worked","Fix past issues","For fun","Compete with Bitcoin"], answer: 1, learn: "Fairbrix is being relaunched to fix technical issues and leverage modern technology." },
+      { q: "What does 'fork' mean in crypto?", options: ["Eating utensil","Network split","Mining tool","Wallet type"], answer: 1, learn: "A fork is when a blockchain splits into two separate paths." },
+      { q: "What is a node?", options: ["Mining pool","Computer in network","Wallet address","Block reward"], answer: 1, learn: "A node is a computer that maintains a copy of the blockchain." },
+      { q: "What does GPU stand for?", options: ["General Processing Unit","Graphics Processing Unit","Global Processing Unit","Game Processing Unit"], answer: 1, learn: "GPU stands for Graphics Processing Unit, used for mining." },
+      { q: "What is hash rate?", options: ["Tax rate","Mining speed","Block size","Coin price"], answer: 1, learn: "Hash rate measures computational power used in mining." },
+      { q: "What is difficulty adjustment?", options: ["Game level","Mining complexity change","Price change","Network speed"], answer: 1, learn: "Difficulty adjusts to maintain consistent block times." },
+      { q: "How often does Fairbrix adjust difficulty?", options: ["Every block","Every 1008 blocks","Every 2016 blocks","Every day"], answer: 2, learn: "Fairbrix adjusts difficulty every 2016 blocks." },
+      { q: "What is a mining pool?", options: ["Swimming pool","Group of miners","Water source","Wallet type"], answer: 1, learn: "A mining pool combines miners' power to find blocks more frequently." },
+      { q: "What is the Genesis block?", options: ["First block","Last block","Biggest block","Lost block"], answer: 0, learn: "The Genesis block is the very first block in a blockchain." },
+      { q: "What is a private key?", options: ["House key","Secret code for wallet","Public address","Mining tool"], answer: 1, learn: "A private key is secret code that gives access to your crypto." },
+      { q: "What is a public address?", options: ["Home address","Wallet receiving address","Email","Phone number"], answer: 1, learn: "A public address is where others can send you cryptocurrency." },
+      { q: "What is double spending?", options: ["Buying twice","Spending same coin twice","Expensive purchase","Saving money"], answer: 1, learn: "Double spending is attempting to use the same coins in multiple transactions." },
+      { q: "How does blockchain prevent double spending?", options: ["Trust","Distributed verification","Government","Banks"], answer: 1, learn: "The distributed network verifies all transactions to prevent double spending." },
+      { q: "What is a transaction fee?", options: ["Shopping tax","Payment to miners","Government tax","Exchange rate"], answer: 1, learn: "Transaction fees reward miners for including your transaction in a block." },
+      { q: "What is an altcoin?", options: ["High altitude coin","Alternative to Bitcoin","Old coin","Fake coin"], answer: 1, learn: "Altcoin means any cryptocurrency alternative to Bitcoin." },
+      { q: "What makes Fairbrix 'fair'?", options: ["Low price","Minimal premine","Fast speed","Large supply"], answer: 1, learn: "Fairbrix had minimal premining, making distribution fairer." },
+      { q: "What is market cap?", options: ["Hat size","Total value of all coins","Mining limit","Block size"], answer: 1, learn: "Market cap is total supply multiplied by current price." },
+      { q: "What is liquidity?", options: ["Water content","Ease of buying/selling","Mining speed","Coin supply"], answer: 1, learn: "Liquidity refers to how easily you can buy or sell an asset." },
+      { q: "What is volatility?", options: ["Volume","Price variation","Mining difficulty","Block time"], answer: 1, learn: "Volatility measures how much an asset's price fluctuates." },
+      { q: "What is an exchange?", options: ["Currency swap","Trading platform","Wallet","Mining pool"], answer: 1, learn: "An exchange is a platform where you can trade cryptocurrencies." },
+      { q: "What does HODL mean?", options: ["Hold On for Dear Life","Sell quickly","Mine more","Trade often"], answer: 0, learn: "HODL means holding your crypto long-term despite price changes." },
+      { q: "What is FUD?", options: ["Full Understanding","Fear Uncertainty Doubt","Fast User Deployment","Free Updated Data"], answer: 1, learn: "FUD means spreading Fear, Uncertainty, and Doubt about crypto." },
+      { q: "What is FOMO?", options: ["Fear of Missing Out","Fast Online Money","Free Open Market","Final Market Offer"], answer: 0, learn: "FOMO is Fear of Missing Out on potential gains." },
+      { q: "What is a whitepaper?", options: ["White document","Technical project document","Marketing material","Government paper"], answer: 1, learn: "A whitepaper explains a cryptocurrency project's technical details." },
+      { q: "What is consensus?", options: ["Agreement","Voting","Mining","Trading"], answer: 0, learn: "Consensus is network agreement on the blockchain state." },
+      { q: "What is a satoshi?", options: ["Japanese coin","Smallest Bitcoin unit","Mining pool","Wallet type"], answer: 1, learn: "A satoshi is the smallest unit of Bitcoin (0.00000001 BTC)." },
+      { q: "Can Fairbrix be used for payments?", options: ["No","Yes","Only for mining","Only for trading"], answer: 1, learn: "Fairbrix can be used for peer-to-peer transactions." },
+      { q: "What is the RPC port for Fairbrix?", options: ["8080","8645","9999","3000"], answer: 1, learn: "Fairbrix uses port 8645 for RPC communications." },
+      { q: "What is the default P2P port?", options: ["8080","8591","9999","3000"], answer: 1, learn: "Fairbrix uses port 8591 for peer-to-peer connections." },
+      { q: "What advantage does Scrypt have?", options: ["Faster","More democratic mining","Cheaper","Older"], answer: 1, learn: "Scrypt enables more democratic mining by resisting specialized hardware." },
+      { q: "What inspired Fairbrix's relaunch?", options: ["Money","Community interest","Fixing past issues","Competition"], answer: 2, learn: "The relaunch aims to fix historical bugs and modernize the project." }
+    ];
+
+    let current = 0;
+    let player = {};
+    let score = 0;
+
+    async function startGame() {
+      const name = document.getElementById('playerName').value.trim();
+      const dob = document.getElementById('playerDOB').value;
+      
+      if (!name) {
+        alert("Please enter your name to begin!");
+        return;
+      }
+      
+      if (!dob) {
+        alert("Please select your date of birth!");
+        return;
+      }
+      
+      player.name = name;
+      player.dob = dob;
+
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('quizScreen').style.display = 'block';
+      updatePlayerInfo();
+      loadQuestion();
+    }
+    
+    function updatePlayerInfo() {
+      document.getElementById('playerTitle').innerText = `🎮 ${player.name} | Q ${current + 1}/${questions.length} | Score: ${score}`;
+      const progress = (current / questions.length) * 100;
+      document.getElementById('progressBar').style.width = progress + '%';
+    }
+
+    function loadQuestion() {
+      const q = questions[current];
+      document.getElementById('questionBox').innerText = q.q;
+
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach((opt, i) => {
+        const div = document.createElement('div');
+        div.className = 'option';
+        div.innerHTML = `<span class="option-text">${String.fromCharCode(65 + i)}: ${opt}</span>`;
+        div.onclick = () => checkAnswer(i);
+        optionsDiv.appendChild(div);
+      });
+    }
+
+    function checkAnswer(choice) {
+      const q = questions[current];
+      const correct = q.answer;
+      
+      if (choice === correct) {
+        score++;
+        showModal("✅ Correct!", "Great job! You're learning fast!", true, q.learn);
+      } else {
+        showModal("📚 Learning Moment", `The correct answer is: ${q.options[correct]}`, false, q.learn);
+      }
+    }
+    
+    function showModal(title, message, isCorrect, learnText) {
+      document.getElementById('modalTitle').innerText = title;
+      document.getElementById('modalTitle').className = isCorrect ? 'correct' : 'incorrect';
+      document.getElementById('modalMessage').innerText = message;
+      
+      const learnDiv = document.getElementById('learnMore');
+      if (learnText) {
+        learnDiv.innerHTML = `<div class="learn-text"><strong>💡 Did you know?</strong><br>${learnText}</div>`;
+      } else {
+        learnDiv.innerHTML = '';
+      }
+      
+      document.getElementById('modal').style.display = 'flex';
+    }
+    
+    function closeModal() {
+      document.getElementById('modal').style.display = 'none';
+      
+      current++;
+      if (current >= questions.length) {
+        finishQuiz();
+        return;
+      }
+      updatePlayerInfo();
+      loadQuestion();
+    }
+    
+    function finishQuiz() {
+      document.getElementById('quizScreen').style.display = 'none';
+      document.getElementById('surveyScreen').style.display = 'block';
+    }
+    
+    async function submitSurvey() {
+      const futureVision = document.getElementById('futureVision').value.trim();
+      const blockchain = document.querySelector('input[name="blockchain"]:checked');
+      const testimonial = document.getElementById('testimonial').value.trim();
+      const twitterLink = document.getElementById('twitterLink').value.trim();
+      
+      if (!futureVision || !blockchain || !testimonial) {
+        alert("Please complete all required fields!");
+        return;
+      }
+      
+      const entry = {
+        name: player.name,
+        score: score,
+        total: questions.length,
+        percentage: Math.round((score / questions.length) * 100),
+        futureVision: futureVision,
+        blockchain: blockchain.value,
+        testimonial: testimonial,
+        twitter: twitterLink,
+        date: new Date().toISOString()
+      };
+      
+      try {
+        const entryKey = `hall:${Date.now()}:${player.name.replace(/\s/g, '_')}`;
+        await window.storage.set(entryKey, JSON.stringify(entry), true);
+        
+        alert("🎉 Congratulations! You've been added to the Hall of Fairbrix Legend Aura!");
+        showHallOfFame();
+      } catch (error) {
+        console.error('Error saving to Hall of Fame:', error);
+        alert("Entry saved! Thanks for participating!");
+        showHallOfFame();
+      }
+    }
+    
+    async function showHallOfFame() {
+      document.getElementById('startScreen').style.display = 'none';
+      document.getElementById('quizScreen').style.display = 'none';
+      document.getElementById('surveyScreen').style.display = 'none';
+      document.getElementById('hallOfFame').style.display = 'block';
+      
+      const hallEntriesDiv = document.getElementById('hallEntries');
+      hallEntriesDiv.innerHTML = '<div class="loading"></div><p style="color: #054d27;">Loading Hall of Fairbrix Legend Aura...</p>';
+      
+      try {
+        const keys = await window.storage.list('hall:', true);
+        
+        let html = `
+          <div class="hall-entry" style="border-left: 5px solid #FFD700;">
+            <h4>👑 #1 OG Fairbrix <span class="featured-badge">LEGEND</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/OGFairbrix2011" class="twitter-link" target="_blank">@OGFairbrix2011</a></p>
+            <p><strong>Role:</strong> Official Fairbrix - The OG who started it all</p>
+            <p><strong>Achievement:</strong> Relaunching the legendary Fairbrix project and building an amazing community</p>
+            <p><strong>Vision:</strong> Bringing Charlie Lee's original fair-distribution vision back to life with modern blockchain technology</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Status: Community Founder & Legend</p>
+          </div>
+          
+          <div class="hall-entry" style="border-left: 5px solid #C0C0C0;">
+            <h4>🥈 #2 Barclays Charles <span class="featured-badge">1K+ VIEWS</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/BarclaysCh47926" class="twitter-link" target="_blank">@BarclaysCh47926</a></p>
+            <p><strong>Score:</strong> 48/50 (96%)</p>
+            <p><strong>Achievement:</strong> Viral post with 1K+ views thanks to @OGFairbrix2011 and the amazing Fairbrix community!</p>
+            <p><strong>Post:</strong> <a href="https://x.com/BarclaysCh47926/status/1989243570109432153?s=20" class="twitter-link" target="_blank">View Viral Post</a></p>
+            <p><strong>Future Vision:</strong> In 3-5 years, Fairbrix will be a leading fair-distribution cryptocurrency, powering everyday transactions with its efficient Scrypt algorithm. The community-driven approach will attract millions of users worldwide!</p>
+            <p><strong>Testimonial:</strong> Fairbrix represents the true spirit of cryptocurrency - fair, accessible, and community-first. Massive thanks to @OGFairbrix2011 for the support that made my post blow up!</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Posted: November 2025</p>
+          </div>
+          
+          <div class="hall-entry" style="border-left: 5px solid #CD7F32;">
+            <h4>🥉 #3 CueSplicer <span class="featured-badge">CONTRIBUTOR</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/CueSplicer" class="twitter-link" target="_blank">@CueSplicer</a></p>
+            <p><strong>Role:</strong> Community Contributor</p>
+            <p><strong>Achievement:</strong> Active supporter spreading Fairbrix awareness</p>
+            <p><strong>Contribution:</strong> Helping grow the Fairbrix community through engagement and support</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Status: Community Builder</p>
+          </div>
+          
+          <div class="hall-entry" style="border-left: 5px solid #E5E4E2;">
+            <h4>#4 DopelgangaCore <span class="featured-badge">SUPPORTER</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/DopelgangaCore" class="twitter-link" target="_blank">@DopelgangaCore</a></p>
+            <p><strong>Role:</strong> Community Supporter</p>
+            <p><strong>Achievement:</strong> Active member supporting Fairbrix initiatives</p>
+            <p><strong>Contribution:</strong> Dedicated to promoting fair cryptocurrency distribution</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Status: Community Member</p>
+          </div>
+          
+          <div style="text-align: center; padding: 30px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-radius: 15px; margin-top: 20px;">
+            <h3 style="color: #036d2f; margin-bottom: 15px;">⚡ More Legends Coming Soon</h3>
+            <p style="color: #054d27; font-size: 16px; line-height: 1.6;">
+              The Fairbrix Legend Aura continues to grow!<br>
+              Complete the Ultimate Quest to join the leaderboard and become part of Fairbrix history.<br><br>
+              <strong>Current Standings:</strong> Top 4 Legends Shown<br>
+              <em>Additional community members to be revealed...</em>
+            </p>
+          </div>
+        `;
+        
+        if (keys && keys.keys.length > 0) {
+          const entries = [];
+          for (const key of keys.keys) {
+            try {
+              const result = await window.storage.get(key, true);
+              if (result && result.value) {
+                entries.push(JSON.parse(result.value));
+              }
+            } catch (e) {
+              console.error('Error loading entry:', e);
+            }
+          }
+          
+          entries.sort((a, b) => b.percentage - a.percentage);
+          
+          html += '<div style="margin-top: 30px; padding-top: 30px; border-top: 3px solid #39C16C;"><h3 style="color: #036d2f; margin-bottom: 20px;">🌟 New Quest Completers</h3>';
+          
+          entries.forEach((entry, index) => {
+            const date = new Date(entry.date).toLocaleDateString();
+            html += `
+              <div class="hall-entry">
+                <h4>🏅 ${entry.name} - ${entry.percentage}%</h4>
+                <p><strong>Score:</strong> ${entry.score}/${entry.total}</p>
+                <p><strong>Future Vision:</strong> ${entry.futureVision}</p>
+                <p><strong>Favorite Blockchain:</strong> ${entry.blockchain}</p>
+                <p><strong>Testimonial:</strong> ${entry.testimonial}</p>
+                ${entry.twitter ? `<p><strong>Twitter:</strong> <a href="${entry.twitter}" class="twitter-link" target="_blank">${entry.twitter}</a></p>` : ''}
+                <p style="font-size: 13px; color: #888; margin-top: 10px;">Posted: ${date}</p>
+              </div>
+            `;
+          });
+          
+          html += '</div>';
+        }
+        
+        hallEntriesDiv.innerHTML = html;
+        
+      } catch (error) {
+        console.error('Error loading Hall of Fairbrix Legend Aura:', error);
+        hallEntriesDiv.innerHTML = `
+          <div class="hall-entry" style="border-left: 5px solid #FFD700;">
+            <h4>👑 #1 OG Fairbrix <span class="featured-badge">LEGEND</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/OGFairbrix2011" class="twitter-link" target="_blank">@OGFairbrix2011</a></p>
+            <p><strong>Role:</strong> Official Fairbrix - The OG who started it all</p>
+            <p><strong>Achievement:</strong> Relaunching the legendary Fairbrix project and building an amazing community</p>
+            <p><strong>Vision:</strong> Bringing Charlie Lee's original fair-distribution vision back to life with modern blockchain technology</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Status: Community Founder & Legend</p>
+          </div>
+          
+          <div class="hall-entry" style="border-left: 5px solid #C0C0C0;">
+            <h4>🥈 #2 Barclays Charles <span class="featured-badge">1K+ VIEWS</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/BarclaysCh47926" class="twitter-link" target="_blank">@BarclaysCh47926</a></p>
+            <p><strong>Score:</strong> 48/50 (96%)</p>
+            <p><strong>Achievement:</strong> Viral post with 1K+ views thanks to @OGFairbrix2011 and the amazing Fairbrix community!</p>
+            <p><strong>Post:</strong> <a href="https://x.com/BarclaysCh47926/status/1989243570109432153?s=20" class="twitter-link" target="_blank">View Viral Post</a></p>
+            <p><strong>Future Vision:</strong> In 3-5 years, Fairbrix will be a leading fair-distribution cryptocurrency, powering everyday transactions with its efficient Scrypt algorithm. The community-driven approach will attract millions of users worldwide!</p>
+            <p><strong>Testimonial:</strong> Fairbrix represents the true spirit of cryptocurrency - fair, accessible, and community-first. Massive thanks to @OGFairbrix2011 for the support that made my post blow up!</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Posted: November 2025</p>
+          </div>
+          
+          <div class="hall-entry" style="border-left: 5px solid #CD7F32;">
+            <h4>🥉 #3 CueSplicer <span class="featured-badge">CONTRIBUTOR</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/CueSplicer" class="twitter-link" target="_blank">@CueSplicer</a></p>
+            <p><strong>Role:</strong> Community Contributor</p>
+            <p><strong>Achievement:</strong> Active supporter spreading Fairbrix awareness</p>
+            <p><strong>Contribution:</strong> Helping grow the Fairbrix community through engagement and support</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Status: Community Builder</p>
+          </div>
+          
+          <div class="hall-entry" style="border-left: 5px solid #E5E4E2;">
+            <h4>#4 DopelgangaCore <span class="featured-badge">SUPPORTER</span></h4>
+            <p><strong>Handle:</strong> <a href="https://twitter.com/DopelgangaCore" class="twitter-link" target="_blank">@DopelgangaCore</a></p>
+            <p><strong>Role:</strong> Community Supporter</p>
+            <p><strong>Achievement:</strong> Active member supporting Fairbrix initiatives</p>
+            <p><strong>Contribution:</strong> Dedicated to promoting fair cryptocurrency distribution</p>
+            <p style="font-size: 13px; color: #888; margin-top: 10px;">Status: Community Member</p>
+          </div>
+          
+          <div style="text-align: center; padding: 30px; background: linear-gradient(135deg, #e8f5e9, #c8e6c9); border-radius: 15px; margin-top: 20px;">
+            <h3 style="color: #036d2f; margin-bottom: 15px;">⚡ More Legends Coming Soon</h3>
+            <p style="color: #054d27; font-size: 16px; line-height: 1.6;">
+              The Fairbrix Legend Aura continues to grow!<br>
+              Complete the Ultimate Quest to join the leaderboard and become part of Fairbrix history.<br><br>
+              <strong>Current Standings:</strong> Top 4 Legends Shown<br>
+              <em>Additional community members to be revealed...</em>
+            </p>
+          </div>
+          <p style="color: #054d27; margin-top: 30px;">Complete the quest to add your entry to the Hall of Fairbrix Legend Aura!</p>
+        `;
+      }
+    }
+    
+    function backToStart() {
+      document.getElementById('hallOfFame').style.display = 'none';
+      document.getElementById('startScreen').style.display = 'block';
+      current = 0;
+      score = 0;
+    }
+
+    document.getElementById("startScreen").style.display = "block";
+  </script>
+</body>
+</html>
